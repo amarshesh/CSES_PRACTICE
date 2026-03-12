@@ -1,0 +1,46 @@
+#include<bits/stdc++.h>
+using namespace std;
+class Solution {
+public:
+    int BS( int index, int n, vector<vector<int>>& arr){
+        int low = index + 1;
+        int high = n - 1;
+        int ans = n;
+        while( low <= high ){
+            int mid = (low + high) / 2;
+            if( arr[mid][0] >= arr[index][1] ){
+                ans = mid;
+                high = mid - 1;
+            }
+            else{
+                low = mid + 1;
+            }
+        }
+        return ans;
+    }
+    int dfs( int index, int n, vector<vector<int>>& arr, vector<int>& dp) {
+        if( index >= n or index == -1 ) return 0;
+        if( dp[index] != -1 ) return dp[index];
+        int notTake = dfs(index + 1, n, arr, dp);
+        int nextIndex = BS( index, n, arr);
+        int take = arr[index][2] + dfs(nextIndex, n, arr, dp);
+        return dp[index] = max(take, notTake);
+    }
+    int jobScheduling(vector<int>& startTime, vector<int>& endTime, vector<int>& profit) {
+        
+        int start = -1;
+        int end = -1;
+        int n = startTime.size();
+        int index = 0;
+        vector<vector<int>> jobs;
+        for (int i = 0; i < startTime.size(); i++) {
+            jobs.push_back({startTime[i], endTime[i], profit[i]});
+        }
+        sort(jobs.begin(), jobs.end(), [](auto &a, auto &b) {
+            return a[0] < b[0];
+        });
+        vector<int> dp(n, -1);
+        return dfs( 0, n, jobs, dp );
+    }
+};
+

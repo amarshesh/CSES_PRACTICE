@@ -1,70 +1,62 @@
-// #include <bits/stdc++.h>
-// using namespace std;
-
-// int dfs(vector<vector<int>> &adj, int node, vector<bool> &visited) {
-//     visited[node] = true;
-//     int maxi = 0;
-//     for (auto neighbor : adj[node]) {
-//         if (!visited[neighbor]) {
-//             int depth = 1 + dfs(adj, neighbor, visited);
-//             maxi = max(maxi, depth);
-//         }
-//     }
-//     return maxi;
-// }
-
-// int main() {
-//         int n;
-//         cin >> n;
-//         vector<vector<int>> adj(n);
-//         for (int i = 0; i < n - 1; i++) {
-//             int u, v;
-//             cin >> u >> v;
-//             u--; v--;   
-//             adj[u].push_back(v);
-//             adj[v].push_back(u);
-//         }
-//         for (int i = 0; i < n; i++) {
-//             vector<bool> visited(n, false);
-//             cout << dfs(adj, i, visited) << " ";
-//         }
-//         cout << endl;
-// }
-
-
 #include <bits/stdc++.h>
 using namespace std;
 
-int main() {
-    int n; cin >> n;
-    vector<int> nums1(n + 2);
-    vector<int> nums2(n);
+vector<int> main (){
+    int c = 6;
+        vector<vector<int>> adj( c +1 );
+        vector<vector<int>> connections = {{1,2},{2,3},{3,4},{4,5}};
+        for( auto a: connections){
+            adj[a[0]].push_back( a[1] );
+            adj[a[1]].push_back( a[0] );
+        }
+        for (int i = 1; i <= c; ++i) sort(adj[i].begin(), adj[i].end());
+        vector<vector<int>> queries = {{1,3},{2,1},{1,1},{2,2},{1,2}};
+        vector<int> ans;
+        set<int> offline;   
+        for( auto a: queries){
+            int first = a[0];
+            int second = a[1];
+            if( first == 1){ 
+                if (offline.find(second) == offline.end()) {
+                    ans.push_back(second);
+                    continue;
+            }
+            queue<int> q;
+            vector<int> visited(c + 1, 0);
+            q.push(second);
+            visited[second] = 1;
+            int smallestOnline = INT_MAX;
+            int found = -1;
 
-    for (int i = 0; i < n + 2; i++) cin >> nums1[i];
-    for (int i = 0; i < n; i++) cin >> nums2[i];
-
-    int ans = INT_MAX;
-
-    for (int i = 0; i < n + 2; i++) {
-        for (int j = i + 1; j < n + 2; j++) {
-            vector<int> temp;
-            for (int k = 0; k < n + 2; k++) {
-                if (k == i || k == j) continue;
-                temp.push_back(nums1[k]);
+            while (!q.empty()) {
+                int node = q.front();
+                q.pop();
+                for (auto neigh : adj[node]) {
+                    if (!visited[neigh]) {
+                        visited[neigh] = 1;
+                        if (offline.find(neigh) == offline.end()) {
+                            smallestOnline = min(smallestOnline, neigh);
+                        }else{
+                            q.push(neigh);
+                        }
+                    }
+                }
             }
 
-            unordered_set<int> diffs;
-
-            for (int k = 0; k < n; k++) {
-                diffs.insert(nums2[k] - temp[k]);
+            if (smallestOnline != INT_MAX){
+                found = smallestOnline;
+                offline.insert( found );
             }
-
-            if (diffs.size() == 1) {
-                ans = min(ans, *diffs.begin());
+            else{
+                found = -1;
+            }
+            ans.push_back( found );
+            }
+            if( first == 2){  
+                if( offline.find( second ) == offline.end() ){
+                    offline.insert( second );
+                }
             }
         }
-    }
-
-    cout << ans << endl;
-    return 0;
+        return ans;
 }
